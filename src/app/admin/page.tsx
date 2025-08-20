@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import type { PurchaseRequest, Course, User, Module, Lesson } from '@/lib/types';
-import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film, Image as ImageIcon, MenuSquare, Video } from "lucide-react";
+import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film, Image as ImageIcon, MenuSquare, Video, KeyRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DropdownMenu,
@@ -45,6 +45,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from "@/components/ui/select";
 
 
 const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSave: (course: Course) => void, onCancel: () => void }) => {
@@ -64,7 +71,6 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
             title,
             description,
             price,
-            videoUrl: '', // This can be removed or repurposed if not needed
             longDescription: course?.longDescription || description,
             imageUrl: course?.imageUrl || (bannerFile ? URL.createObjectURL(bannerFile) : 'https://placehold.co/600x400.png'),
             dataAiHint: course?.dataAiHint || 'abstract',
@@ -210,14 +216,144 @@ const ManageContentForm = ({ course, onSave, onCancel }: { course: Course, onSav
     )
 }
 
+const PermissionsManager = () => {
+    const { courses, users, setUsers } = useAppContext();
+    const { toast } = useToast();
+    const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+    const [newUserEmail, setNewUserEmail] = useState('');
+
+    const usersWithAccess = users.filter(user => 
+        selectedCourseId && user.courses.some(c => c.courseId === selectedCourseId)
+    );
+
+    const handleGrantAccess = () => {
+        if (!selectedCourseId) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Please select a course first.' });
+            return;
+        }
+        if (!newUserEmail) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Please enter a user email.' });
+            return;
+        }
+
+        const userExists = users.some(u => u.email === newUserEmail);
+        if (!userExists) {
+            toast({ variant: 'destructive', title: 'User not found', description: `No user with email ${newUserEmail} exists.` });
+            return;
+        }
+
+        let wasAccessGranted = false;
+
+        const updatedUsers = users.map(user => {
+            if (user.email === newUserEmail) {
+                const alreadyHasCourse = user.courses.some(c => c.courseId === selectedCourseId);
+                if (alreadyHasCourse) {
+                    toast({ title: 'Access Already Exists', description: `${user.name} already has access to this course.`});
+                    return user;
+                }
+                wasAccessGranted = true;
+                return {
+                    ...user,
+                    courses: [
+                        ...user.courses,
+                        {
+                            courseId: selectedCourseId,
+                            purchaseDate: new Date().toISOString().split('T')[0],
+                            status: 'approved' as const,
+                        }
+                    ]
+                };
+            }
+            return user;
+        });
+
+        if (wasAccessGranted) {
+            setUsers(updatedUsers);
+            const course = courses.find(c => c.id === selectedCourseId);
+            toast({ title: 'Access Granted!', description: `Successfully granted access to "${course?.title}" for ${newUserEmail}.` });
+            setNewUserEmail('');
+        }
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-2xl">Manage Course Permissions</CardTitle>
+                <CardDescription>Grant access to courses for specific users.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-2">
+                    <Label>1. Select a Course</Label>
+                    <Select onValueChange={setSelectedCourseId}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Click to select a course..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {courses.map(course => (
+                                <SelectItem key={course.id} value={course.id}>{course.title}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                {selectedCourseId && (
+                    <>
+                    <div className="space-y-4">
+                        <div>
+                             <Label>2. Grant Access to a New User</Label>
+                             <div className="flex items-center gap-2 mt-2">
+                                <Input 
+                                    type="email" 
+                                    placeholder="user@example.com"
+                                    value={newUserEmail}
+                                    onChange={(e) => setNewUserEmail(e.target.value)}
+                                />
+                                <Button onClick={handleGrantAccess}>
+                                    <Check className="mr-2 h-4 w-4" /> Grant Access
+                                </Button>
+                             </div>
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <h3 className="font-semibold">Users with Access</h3>
+                        <div className="border rounded-md">
+                        {usersWithAccess.length > 0 ? (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Name</TableHead>
+                                        <TableHead>Email</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {usersWithAccess.map(user => (
+                                        <TableRow key={user.email}>
+                                            <TableCell>{user.name}</TableCell>
+                                            <TableCell>{user.email}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                         ) : (
+                            <div className="text-center p-4 text-sm text-muted-foreground">
+                                No users have access to this course yet.
+                            </div>
+                         )}
+                         </div>
+                    </div>
+                    </>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
 export default function AdminPage() {
     const { 
         courses, 
         setCourses, 
         users, 
         setUsers,
-        requests,
-        setRequests 
     } = useAppContext();
     
     const [isCourseDialogOpen, setIsCourseDialogOpen] = useState(false);
@@ -226,42 +362,6 @@ export default function AdminPage() {
 
 
     const { toast } = useToast();
-
-    const handleApproveRequest = (requestId: string) => {
-        const requestToApprove = requests.find(r => r.id === requestId);
-        if (!requestToApprove) return;
-
-        // 1. Find the user and add the course to their purchased list
-        const updatedUsers = users.map(user => {
-            if (user.email === requestToApprove.userEmail) {
-                // Avoid adding duplicate courses
-                const alreadyHasCourse = user.courses.some(c => c.courseId === requestToApprove.courseId);
-                if (alreadyHasCourse) return user;
-                
-                return {
-                    ...user,
-                    courses: [
-                        ...user.courses,
-                        {
-                            courseId: requestToApprove.courseId,
-                            purchaseDate: new Date().toISOString().split('T')[0],
-                            status: 'approved' as const
-                        }
-                    ]
-                };
-            }
-            return user;
-        });
-        setUsers(updatedUsers);
-
-        // 2. Remove the request from the pending list
-        setRequests(prevRequests => prevRequests.filter(req => req.id !== requestId));
-        
-        toast({
-            title: "Request Approved!",
-            description: `${requestToApprove.userName}'s purchase of "${requestToApprove.courseName}" has been approved.`,
-        });
-    };
     
     const handleSaveCourse = (course: Course) => {
         if(editingCourse) {
@@ -302,7 +402,7 @@ export default function AdminPage() {
                     <TabsTrigger value="dashboard"><BarChart2 className="mr-2 h-4 w-4" /> Dashboard</TabsTrigger>
                     <TabsTrigger value="courses"><BookCopy className="mr-2 h-4 w-4" /> Courses</TabsTrigger>
                     <TabsTrigger value="users"><Users className="mr-2 h-4 w-4" /> Users</TabsTrigger>
-                    <TabsTrigger value="requests"><Hourglass className="mr-2 h-4 w-4" /> Requests</TabsTrigger>
+                    <TabsTrigger value="permissions"><KeyRound className="mr-2 h-4 w-4" /> Permissions</TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="dashboard" className="mt-6">
@@ -327,11 +427,11 @@ export default function AdminPage() {
                         </Card>
                          <Card>
                              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Pending Requests</CardTitle>
+                                <CardTitle className="text-sm font-medium">Active Students</CardTitle>
                                 <Hourglass className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold">{requests.length}</div>
+                                 <div className="text-2xl font-bold">{users.filter(u => u.courses.length > 0).length}</div>
                             </CardContent>
                         </Card>
                     </div>
@@ -457,50 +557,10 @@ export default function AdminPage() {
                     </Card>
                 </TabsContent>
 
-                <TabsContent value="requests" className="mt-6">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle className="font-headline text-2xl">Course Purchase Requests</CardTitle>
-                            <CardDescription>Review and approve pending course purchases.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {requests.length > 0 ? (
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>User</TableHead>
-                                            <TableHead>Course</TableHead>
-                                            <TableHead>Request Date</TableHead>
-                                            <TableHead className="text-right">Action</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {requests.map((request) => (
-                                            <TableRow key={request.id}>
-                                                <TableCell>
-                                                    <div className="font-medium">{request.userName}</div>
-                                                    <div className="text-sm text-muted-foreground">{request.userEmail}</div>
-                                                </TableCell>
-                                                <TableCell>{request.courseName}</TableCell>
-                                                <TableCell>{request.requestDate}</TableCell>
-                                                <TableCell className="text-right">
-                                                    <Button size="sm" onClick={() => handleApproveRequest(request.id)}>
-                                                        <Check className="mr-2 h-4 w-4" />
-                                                        Approve
-                                                    </Button>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            ) : (
-                                <div className="text-center py-10 text-muted-foreground">
-                                    <p>No pending requests.</p>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                <TabsContent value="permissions" className="mt-6">
+                    <PermissionsManager />
                 </TabsContent>
+
             </Tabs>
 
              {managingContentCourse && (
@@ -515,3 +575,5 @@ export default function AdminPage() {
         </div>
     );
 }
+
+    

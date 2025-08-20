@@ -20,7 +20,6 @@ export interface Course {
   longDescription: string;
   price: number;
   imageUrl: string;
-  videoUrl: string;
   dataAiHint: string;
   modules: Module[];
 }
@@ -46,3 +45,5 @@ export interface PurchaseRequest {
   courseName: string;
   requestDate: string;
 }
+
+    
