@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BookOpen, Home, Layers, User, HelpCircle, Shield, Menu, LogOut, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import React, { useEffect } from 'react';
 import { useAuth, AuthProvider } from '@/hooks/use-auth';
@@ -88,6 +88,9 @@ function HeaderContent() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right">
+              <SheetHeader className="sr-only">
+                  <SheetTitle>Mobile Menu</SheetTitle>
+              </SheetHeader>
               <div className="flex flex-col gap-4 py-6">
                 <Link href="/" className="flex items-center gap-2 mb-4 px-3" passHref>
                   <BookOpen className="h-7 w-7 text-primary" />
