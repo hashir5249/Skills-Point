@@ -3,15 +3,16 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { COURSES } from "@/lib/mock-data";
 import { User, CheckCircle, Clock } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import type { User as UserType, UserCourse } from "@/lib/types";
+import { useCourses } from "@/hooks/use-courses";
 
 export default function MyAccountPage() {
     const { user: authUser } = useAuth();
     const [user, setUser] = useState<UserType | null>(null);
+    const { courses } = useCourses();
 
     useEffect(() => {
         // In a real app, you'd fetch this data. Here we simulate it.
@@ -74,7 +75,7 @@ export default function MyAccountPage() {
                         </TableHeader>
                         <TableBody>
                             {user.courses.length > 0 ? user.courses.map((userCourse) => {
-                                const course = COURSES.find(c => c.id === userCourse.courseId);
+                                const course = courses.find(c => c.id === userCourse.courseId);
                                 // This check is just for mock data, in a real app you'd likely have the course name
                                 if (!course) {
                                     return (

@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from '@/hooks/use-auth';
+import { CourseProvider } from '@/hooks/use-courses';
 
 export const metadata: Metadata = {
   title: 'CourseCentral',
@@ -29,12 +30,14 @@ export default function RootLayout({
         )}
       >
         <AuthProvider>
+          <CourseProvider>
             <Header />
             <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12">
             {children}
             </main>
             <Footer />
             <Toaster />
+          </CourseProvider>
         </AuthProvider>
       </body>
     </html>

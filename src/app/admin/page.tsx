@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { MOCK_PURCHASE_REQUESTS, COURSES, MOCK_USERS } from '@/lib/mock-data';
+import { MOCK_PURCHASE_REQUESTS, MOCK_USERS } from '@/lib/mock-data';
 import type { PurchaseRequest, Course, User } from '@/lib/types';
 import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -33,12 +33,11 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-    DialogFooter,
-    DialogClose,
   } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useCourses } from '@/hooks/use-courses';
 
 const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSave: (course: Course) => void, onCancel: () => void }) => {
     const [title, setTitle] = useState(course?.title || '');
@@ -101,7 +100,7 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
 
 export default function AdminPage() {
     const [requests, setRequests] = useState<PurchaseRequest[]>(MOCK_PURCHASE_REQUESTS);
-    const [courses, setCourses] = useState<Course[]>(COURSES);
+    const { courses, setCourses } = useCourses();
     const [users, setUsers] = useState<User[]>(MOCK_USERS);
     const [isCourseDialogOpen, setIsCourseDialogOpen] = useState(false);
     const [editingCourse, setEditingCourse] = useState<Course | null>(null);
@@ -353,5 +352,3 @@ export default function AdminPage() {
         </div>
     );
 }
-
-    

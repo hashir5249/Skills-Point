@@ -1,15 +1,16 @@
 "use client";
 
 import { CourseAccessCard } from "@/components/course-access-card";
-import { COURSES } from "@/lib/mock-data";
 import { Layers, Frown } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import type { UserCourse } from "@/lib/types";
+import { useCourses } from "@/hooks/use-courses";
 
 export default function MyCoursesPage() {
   const { user } = useAuth();
   const [userCourses, setUserCourses] = useState<UserCourse[]>([]);
+  const { courses } = useCourses();
 
   useEffect(() => {
     // In a real app, you would fetch the user's courses from a database
@@ -45,7 +46,7 @@ export default function MyCoursesPage() {
       {userCourses.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {userCourses.map((userCourse) => {
-            const course = COURSES.find((c) => c.id === userCourse.courseId);
+            const course = courses.find((c) => c.id === userCourse.courseId);
             // This is just for mock data, in a real app you would probably fetch course details along with user courses
             if (!course) {
                 return (

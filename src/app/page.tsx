@@ -1,9 +1,13 @@
+"use client";
+
 import { CourseCard } from '@/components/course-card';
 import { Button } from '@/components/ui/button';
-import { COURSES } from '@/lib/mock-data';
+import { useCourses } from '@/hooks/use-courses';
 import { ArrowRight } from 'lucide-react';
 
 export default function Home() {
+  const { courses } = useCourses();
+  
   return (
     <div className="space-y-16">
       <section className="text-center py-16 md:py-24 lg:py-32 bg-card rounded-lg shadow-sm">
@@ -31,7 +35,7 @@ export default function Home() {
           Our Courses
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {COURSES.map((course) => (
+          {courses.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}
         </div>
