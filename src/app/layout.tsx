@@ -1,5 +1,6 @@
 
-import type { Metadata } from 'next';
+"use client";
+
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Header } from '@/components/layout/header';
@@ -7,17 +8,25 @@ import { Footer } from '@/components/layout/footer';
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from '@/hooks/use-auth';
 import { AppProvider } from '@/hooks/use-app-context';
-
-export const metadata: Metadata = {
-  title: 'Skills Point',
-  description: 'A central place for all your learning needs.',
-};
+import { SplashScreen } from '@/components/splash-screen';
+import { useState, useEffect } from 'react';
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 2000); // 2 seconds
+
+    return () => clearTimeout(timer);
+  }, []);
+
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -30,19 +39,21 @@ export default function RootLayout({
           'min-h-screen bg-background font-body text-foreground antialiased flex flex-col'
         )}
       >
-        <AuthProvider>
-          <AppProvider>
-            <Header />
-            <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            {children}
-            </main>
-            <Footer />
-            <Toaster />
-          </AppProvider>
-        </AuthProvider>
+        {isLoading ? (
+          <SplashScreen />
+        ) : (
+          <AuthProvider>
+            <AppProvider>
+              <Header />
+              <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+              {children}
+              </main>
+              <Footer />
+              <Toaster />
+            </AppProvider>
+          </AuthProvider>
+        )}
       </body>
     </html>
   );
 }
-
-    
