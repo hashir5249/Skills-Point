@@ -12,8 +12,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { useToast } from "@/hooks/use-toast";
 import type { Course } from '@/lib/types';
-import { ArrowRight, Banknote, CreditCard } from 'lucide-react';
-import React from 'react';
+import { ArrowRight, Banknote, CreditCard, Smartphone } from 'lucide-react';
+import React, { useState } from 'react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -25,6 +25,9 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Input } from './ui/input';
 
 interface CourseCardProps {
   course: Course;
@@ -32,14 +35,65 @@ interface CourseCardProps {
 
 export function CourseCard({ course }: CourseCardProps) {
     const { toast } = useToast()
+    const [step, setStep] = useState(1); // 1: Select Method, 2: Enter ID
+    const [paymentMethod, setPaymentMethod] = useState("bank");
+    const [transactionId, setTransactionId] = useState("");
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-    const handlePurchase = () => {
+    const handlePurchaseRequest = () => {
+        if (!transactionId.trim()) {
+            toast({
+                title: "Transaction ID Required",
+                description: "Please enter a valid transaction ID.",
+                variant: "destructive",
+            });
+            return;
+        }
+        
+        // In a real app, you would save this request to your backend.
+        console.log(`Purchase Request: Course "${course.title}", Method: ${paymentMethod}, TxID: ${transactionId}`);
+
         toast({
             title: "Request Sent!",
             description: `Your purchase request for "${course.title}" has been sent for approval.`,
             variant: "default",
         })
+
+        // Reset state and close dialog
+        setIsDialogOpen(false);
+        setTimeout(() => {
+            setStep(1);
+            setTransactionId("");
+            setPaymentMethod("bank");
+        }, 300); // Delay to allow dialog to close smoothly
     }
+    
+    const paymentDetails: { [key: string]: React.ReactNode } = {
+        bank: (
+            <div>
+                <p className="text-sm text-muted-foreground">IBAN:</p>
+                <p className="font-mono bg-muted p-2 rounded-md text-sm">PK21SADA0000003298937732</p>
+            </div>
+        ),
+        jazzcash: (
+            <div>
+                <p className="text-sm text-muted-foreground">Account Number:</p>
+                <p className="font-mono bg-muted p-2 rounded-md text-sm">+92 329 8937732</p>
+            </div>
+        ),
+        easypaisa: (
+             <div>
+                <p className="text-sm text-muted-foreground">Account Number:</p>
+                <p className="font-mono bg-muted p-2 rounded-md text-sm">+92 329 8937732</p>
+            </div>
+        ),
+        card: (
+            <div>
+                 <p className="text-sm text-muted-foreground">For card payments, please contact support via WhatsApp.</p>
+            </div>
+        )
+    }
+
   return (
     <Card className="flex flex-col overflow-hidden h-full transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
       <CardHeader>
@@ -62,7 +116,7 @@ export function CourseCard({ course }: CourseCardProps) {
         <p className="text-2xl font-bold text-primary">
           ${course.price}
         </p>
-        <AlertDialog>
+        <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <AlertDialogTrigger asChild>
             <Button>
               Buy Now
@@ -70,28 +124,73 @@ export function CourseCard({ course }: CourseCardProps) {
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Complete Your Purchase</AlertDialogTitle>
-              <AlertDialogDescription>
-                To finalize your purchase, please transfer the course fee to the following account.
-                Your course access will be approved once payment is confirmed.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <div className="my-4 space-y-4">
-                <div className="p-4 rounded-lg border bg-card-background">
-                    <h3 className="font-semibold mb-2 flex items-center gap-2"><Banknote/> Bank Transfer</h3>
-                    <p className="text-sm text-muted-foreground">IBAN:</p>
-                    <p className="font-mono bg-muted p-2 rounded-md text-sm">PK21SADA0000003298937732</p>
+            {step === 1 && (
+                <>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Complete Your Purchase</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Select your payment method and send the course fee. Click "Continue" after making the payment.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="my-4 space-y-4">
+                    <RadioGroup defaultValue="bank" onValueChange={setPaymentMethod}>
+                        <Label className="font-semibold mb-2 flex items-center gap-2"><Banknote/> Bank Transfer</Label>
+                        <div className="pl-4">
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="bank" id="bank" />
+                                <Label htmlFor="bank">Use Bank Transfer</Label>
+                            </div>
+                            {paymentMethod === 'bank' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.bank}</div>}
+                        </div>
+                         <Label className="font-semibold mb-2 flex items-center gap-2 pt-2"><Smartphone/> Mobile Wallet</Label>
+                        <div className="pl-4">
+                             <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="jazzcash" id="jazzcash" />
+                                <Label htmlFor="jazzcash">Jazzcash</Label>
+                            </div>
+                             {paymentMethod === 'jazzcash' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.jazzcash}</div>}
+                             <div className="flex items-center space-x-2 mt-2">
+                                <RadioGroupItem value="easypaisa" id="easypaisa" />
+                                <Label htmlFor="easypaisa">Easypaisa</Label>
+                            </div>
+                             {paymentMethod === 'easypaisa' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.easypaisa}</div>}
+                        </div>
+                         <Label className="font-semibold mb-2 flex items-center gap-2 pt-2"><CreditCard/> Credit/Debit Card</Label>
+                        <div className="pl-4">
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="card" id="card" />
+                                <Label htmlFor="card">Use Card</Label>
+                            </div>
+                             {paymentMethod === 'card' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.card}</div>}
+                        </div>
+                    </RadioGroup>
                 </div>
-                <div className="p-4 rounded-lg border bg-card-background">
-                    <h3 className="font-semibold mb-2 flex items-center gap-2"><CreditCard/> Other Options</h3>
-                     <p className="text-sm text-muted-foreground">For Jazzcash, Easypaisa, or Card payments, please contact support.</p>
+                <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setIsDialogOpen(false)}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => setStep(2)}>Continue</AlertDialogAction>
+                </AlertDialogFooter>
+                </>
+            )}
+
+            {step === 2 && (
+                 <>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Submit Transaction ID</AlertDialogTitle>
+                    <AlertDialogDescription>
+                       Your course access will be approved once payment is confirmed.
+                       <span className="text-destructive font-semibold block mt-2">Please paste your transaction ID below.</span>
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="my-4">
+                    <Label htmlFor='tx-id'>Transaction ID</Label>
+                    <Input id="tx-id" placeholder="e.g. 123456789" value={transactionId} onChange={e => setTransactionId(e.target.value)} />
                 </div>
-            </div>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handlePurchase}>I've Paid</AlertDialogAction>
-            </AlertDialogFooter>
+                <AlertDialogFooter>
+                    <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
+                    <AlertDialogAction onClick={handlePurchaseRequest}>Submit Request</AlertDialogAction>
+                </AlertDialogFooter>
+                </>
+            )}
           </AlertDialogContent>
         </AlertDialog>
       </CardFooter>
