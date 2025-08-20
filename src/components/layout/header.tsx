@@ -3,23 +3,28 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Home, Layers, User, HelpCircle, Shield, Menu } from 'lucide-react';
+import { BookOpen, Home, Layers, User, HelpCircle, Shield, Menu, LogOut, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useAuth, AuthProvider } from '@/hooks/use-auth';
 
 const navLinks = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/my-courses', label: 'My Courses', icon: Layers },
   { href: '/my-account', label: 'My Account', icon: User },
   { href: '/help', label: 'Help', icon: HelpCircle },
-  { href: '/admin', label: 'Admin', icon: Shield },
 ];
 
-export function Header() {
+const adminLink = { href: '/admin', label: 'Admin', icon: Shield };
+
+function HeaderContent() {
   const pathname = usePathname();
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
+  const { user, logout } = useAuth();
+  
+  const allLinks = user?.email === 'hashirwaqas909@gmail.com' ? [...navLinks, adminLink] : navLinks;
 
   const NavLink = ({ href, label, icon: Icon }: { href: string; label: string; icon: React.ElementType }) => (
     <Link href={href} passHref legacyBehavior>
@@ -50,7 +55,7 @@ export function Header() {
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-2">
-          {navLinks.map((link) => (
+          {allLinks.map((link) => (
              <Button key={link.href} asChild variant={pathname === link.href ? "secondary" : "ghost"}>
                 <Link href={link.href}>
                     <link.icon className="mr-2 h-4 w-4" />
@@ -58,11 +63,19 @@ export function Header() {
                 </Link>
              </Button>
           ))}
-           <Button asChild>
-                <Link href="/login">
-                    Login
-                </Link>
+          {user ? (
+            <Button onClick={logout} variant="ghost">
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
             </Button>
+          ) : (
+            <Button asChild>
+              <Link href="/login">
+                <LogIn className="mr-2 h-4 w-4" />
+                Login
+              </Link>
+            </Button>
+          )}
         </nav>
 
         {/* Mobile Navigation */}
@@ -82,15 +95,23 @@ export function Header() {
                     CourseCentral
                   </span>
                 </Link>
-                {navLinks.map((link) => (
+                {allLinks.map((link) => (
                   <NavLink key={link.href} {...link} />
                 ))}
                 <div className="mt-4 px-3">
+                  {user ? (
+                    <Button onClick={() => { logout(); setIsSheetOpen(false); }} className="w-full">
+                       <LogOut className="mr-2 h-4 w-4" />
+                       Logout
+                    </Button>
+                  ) : (
                     <Button asChild className="w-full">
                         <Link href="/login">
+                           <LogIn className="mr-2 h-4 w-4" />
                             Login
                         </Link>
                     </Button>
+                  )}
                 </div>
               </div>
             </SheetContent>
@@ -99,4 +120,12 @@ export function Header() {
       </div>
     </header>
   );
+}
+
+export function Header() {
+    return (
+        <AuthProvider>
+            <HeaderContent />
+        </AuthProvider>
+    )
 }

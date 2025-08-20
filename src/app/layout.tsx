@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from "@/components/ui/toaster";
+import { AuthProvider } from '@/hooks/use-auth';
 
 export const metadata: Metadata = {
   title: 'CourseCentral',
@@ -27,12 +28,14 @@ export default function RootLayout({
           'min-h-screen bg-background font-body text-foreground antialiased flex flex-col'
         )}
       >
-        <Header />
-        <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {children}
-        </main>
-        <Footer />
-        <Toaster />
+        <AuthProvider>
+            <Header />
+            <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            {children}
+            </main>
+            <Footer />
+            <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );

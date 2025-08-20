@@ -8,7 +8,7 @@ export default function Home() {
     <div className="space-y-16">
       <section className="text-center py-16 md:py-24 lg:py-32 bg-card rounded-lg shadow-sm">
         <div className="container mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline tracking-tight text-primary-foreground">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline tracking-tight text-primary">
             Welcome to CourseCentral
           </h1>
           <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
