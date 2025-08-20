@@ -1,32 +1,28 @@
+
 "use client";
 
 import { CourseAccessCard } from "@/components/course-access-card";
 import { Layers, Frown } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
-import type { UserCourse } from "@/lib/types";
-import { useCourses } from "@/hooks/use-courses";
+import type { UserCourse, User } from "@/lib/types";
+import { useAppContext } from "@/hooks/use-app-context";
 
 export default function MyCoursesPage() {
-  const { user } = useAuth();
-  const [userCourses, setUserCourses] = useState<UserCourse[]>([]);
-  const { courses } = useCourses();
+  const { user: authUser } = useAuth();
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const { courses, users } = useAppContext();
 
   useEffect(() => {
-    // In a real app, you would fetch the user's courses from a database
-    // after they have logged in.
-    if (user) {
-        // Mocking fetched courses for the logged-in user
-        setUserCourses([
-            { courseId: 'c1', purchaseDate: '2023-10-15', status: 'approved' },
-            { courseId: 'c2', purchaseDate: '2023-11-01', status: 'pending' },
-        ]);
+    if (authUser) {
+      const userData = users.find(u => u.email === authUser.email);
+      setCurrentUser(userData || null);
     } else {
-        setUserCourses([]);
+      setCurrentUser(null);
     }
-  }, [user]);
+  }, [authUser, users]);
 
-  if (!user) {
+  if (!authUser) {
     return (
          <div className="flex flex-col items-center justify-center text-center py-20 bg-card rounded-lg shadow-sm">
             <Frown className="h-16 w-16 text-muted-foreground" />
@@ -35,6 +31,8 @@ export default function MyCoursesPage() {
         </div>
     )
   }
+
+  const userCourses = currentUser?.courses || [];
 
   return (
     <div className="space-y-8">
@@ -47,7 +45,6 @@ export default function MyCoursesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {userCourses.map((userCourse) => {
             const course = courses.find((c) => c.id === userCourse.courseId);
-            // This is just for mock data, in a real app you would probably fetch course details along with user courses
             if (!course) {
                 return (
                     <div key={userCourse.courseId} className="p-4 border rounded-lg bg-card text-card-foreground">
@@ -75,3 +72,5 @@ export default function MyCoursesPage() {
     </div>
   );
 }
+
+    

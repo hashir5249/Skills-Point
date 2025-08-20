@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from "@/hooks/use-toast";
-import type { Course } from '@/lib/types';
+import type { Course, PurchaseRequest } from '@/lib/types';
 import { ArrowRight, Banknote, CreditCard, Smartphone } from 'lucide-react';
 import React, { useState } from 'react';
 import {
@@ -28,17 +29,37 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Input } from './ui/input';
+import { useAppContext } from '@/hooks/use-app-context';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 
 interface CourseCardProps {
   course: Course;
 }
 
 export function CourseCard({ course }: CourseCardProps) {
-    const { toast } = useToast()
-    const [step, setStep] = useState(1); // 1: Select Method, 2: Enter ID
+    const { toast } = useToast();
+    const { user } = useAuth();
+    const router = useRouter();
+    const { requests, setRequests } = useAppContext();
+
+    const [step, setStep] = useState(1);
     const [paymentMethod, setPaymentMethod] = useState("bank");
     const [transactionId, setTransactionId] = useState("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    const handlePurchaseClick = () => {
+        if (!user) {
+            toast({
+                title: "Login Required",
+                description: "You need to be logged in to purchase a course.",
+                variant: "destructive",
+            });
+            router.push('/login');
+            return;
+        }
+        setIsDialogOpen(true);
+    }
 
     const handlePurchaseRequest = () => {
         if (!transactionId.trim()) {
@@ -50,8 +71,23 @@ export function CourseCard({ course }: CourseCardProps) {
             return;
         }
         
-        // In a real app, you would save this request to your backend.
-        console.log(`Purchase Request: Course "${course.title}", Method: ${paymentMethod}, TxID: ${transactionId}`);
+        // This check is redundant if handlePurchaseClick is used, but good for safety
+        if (!user) {
+            console.error("User not found for purchase request");
+            return;
+        }
+        
+        const newRequest: PurchaseRequest = {
+            id: `req${Date.now()}`,
+            userId: user.email, // Using email as a unique ID for this prototype
+            userName: user.name,
+            userEmail: user.email,
+            courseId: course.id,
+            courseName: course.title,
+            requestDate: new Date().toISOString().split('T')[0],
+        };
+
+        setRequests([...requests, newRequest]);
 
         toast({
             title: "Request Sent!",
@@ -110,7 +146,6 @@ export function CourseCard({ course }: CourseCardProps) {
         <CardDescription>{course.description}</CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">
-        {/* Additional content can go here if needed */}
       </CardContent>
       <CardFooter className="flex justify-between items-center bg-muted/50 p-4">
         <p className="text-2xl font-bold text-primary">
@@ -118,7 +153,7 @@ export function CourseCard({ course }: CourseCardProps) {
         </p>
         <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <AlertDialogTrigger asChild>
-            <Button>
+            <Button onClick={handlePurchaseClick}>
               Buy Now
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
@@ -129,7 +164,7 @@ export function CourseCard({ course }: CourseCardProps) {
                 <AlertDialogHeader>
                     <AlertDialogTitle>Complete Your Purchase</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Select your payment method and send the course fee. Click "Continue" after making the payment.
+                        Select your payment method and send the course fee of <span className="font-bold text-primary">${course.price}</span>. Click "Continue" after making the payment.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <div className="my-4 space-y-4">
@@ -138,20 +173,20 @@ export function CourseCard({ course }: CourseCardProps) {
                         <div className="pl-4">
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="bank" id="bank" />
-                                <Label htmlFor="bank">Use Bank Transfer</Label>
+                                <Label htmlFor="bank" className="font-normal cursor-pointer">Use Bank Transfer</Label>
                             </div>
                             {paymentMethod === 'bank' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.bank}</div>}
                         </div>
                          <Label className="font-semibold mb-2 flex items-center gap-2 pt-2"><Smartphone/> Mobile Wallet</Label>
-                        <div className="pl-4">
+                        <div className="pl-4 space-y-2">
                              <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="jazzcash" id="jazzcash" />
-                                <Label htmlFor="jazzcash">Jazzcash</Label>
+                                <Label htmlFor="jazzcash" className="font-normal cursor-pointer">Jazzcash</Label>
                             </div>
                              {paymentMethod === 'jazzcash' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.jazzcash}</div>}
-                             <div className="flex items-center space-x-2 mt-2">
+                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="easypaisa" id="easypaisa" />
-                                <Label htmlFor="easypaisa">Easypaisa</Label>
+                                <Label htmlFor="easypaisa" className="font-normal cursor-pointer">Easypaisa</Label>
                             </div>
                              {paymentMethod === 'easypaisa' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.easypaisa}</div>}
                         </div>
@@ -159,15 +194,15 @@ export function CourseCard({ course }: CourseCardProps) {
                         <div className="pl-4">
                             <div className="flex items-center space-x-2">
                                 <RadioGroupItem value="card" id="card" />
-                                <Label htmlFor="card">Use Card</Label>
+                                <Label htmlFor="card" className="font-normal cursor-pointer">Use Card</Label>
                             </div>
                              {paymentMethod === 'card' && <div className="mt-2 pl-2 border-l-2 border-primary ml-2">{paymentDetails.card}</div>}
                         </div>
                     </RadioGroup>
                 </div>
                 <AlertDialogFooter>
-                    <AlertDialogCancel onClick={() => setIsDialogOpen(false)}>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => setStep(2)}>Continue</AlertDialogAction>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => setStep(2)} disabled={paymentMethod === 'card'}>Continue</AlertDialogAction>
                 </AlertDialogFooter>
                 </>
             )}
@@ -197,3 +232,5 @@ export function CourseCard({ course }: CourseCardProps) {
     </Card>
   );
 }
+
+    

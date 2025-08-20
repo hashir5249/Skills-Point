@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -5,6 +6,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 // A simple user type for this example
 type User = {
     email: string;
+    name: string;
 };
 
 type AuthContextType = {
@@ -50,3 +52,5 @@ export function useAuth() {
     }
     return context;
 }
+
+    

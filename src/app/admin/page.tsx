@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -5,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { MOCK_PURCHASE_REQUESTS, MOCK_USERS } from '@/lib/mock-data';
 import type { PurchaseRequest, Course, User } from '@/lib/types';
 import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,8 +24,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger,
-  } from "@/components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
   import {
     Dialog,
     DialogContent,
@@ -38,7 +37,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { useCourses } from '@/hooks/use-courses';
+import { useAppContext } from '@/hooks/use-app-context';
+
 
 const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSave: (course: Course) => void, onCancel: () => void }) => {
     const [title, setTitle] = useState(course?.title || '');
@@ -48,7 +48,6 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
 
     const handleSubmit = () => {
         // In a real app, you would handle the video upload here.
-        // For this prototype, we'll just log the file name.
         if (videoFile) {
             console.log("Uploading video:", videoFile.name);
         }
@@ -58,7 +57,6 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
             title,
             description,
             price,
-            // Mocking other required fields for simplicity
             videoUrl: course?.videoUrl || (videoFile ? `/${videoFile.name}`: ''),
             longDescription: course?.longDescription || description,
             imageUrl: course?.imageUrl || 'https://placehold.co/600x400.png',
@@ -100,9 +98,15 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
 }
 
 export default function AdminPage() {
-    const [requests, setRequests] = useState<PurchaseRequest[]>(MOCK_PURCHASE_REQUESTS);
-    const { courses, setCourses } = useCourses();
-    const [users, setUsers] = useState<User[]>(MOCK_USERS);
+    const { 
+        courses, 
+        setCourses, 
+        users, 
+        setUsers,
+        requests,
+        setRequests 
+    } = useAppContext();
+    
     const [isCourseDialogOpen, setIsCourseDialogOpen] = useState(false);
     const [editingCourse, setEditingCourse] = useState<Course | null>(null);
 
@@ -110,22 +114,45 @@ export default function AdminPage() {
 
     const handleApproveRequest = (requestId: string) => {
         const requestToApprove = requests.find(r => r.id === requestId);
+        if (!requestToApprove) return;
+
+        // 1. Find the user and add the course to their purchased list
+        const updatedUsers = users.map(user => {
+            if (user.email === requestToApprove.userEmail) {
+                // Avoid adding duplicate courses
+                const alreadyHasCourse = user.courses.some(c => c.courseId === requestToApprove.courseId);
+                if (alreadyHasCourse) return user;
+                
+                return {
+                    ...user,
+                    courses: [
+                        ...user.courses,
+                        {
+                            courseId: requestToApprove.courseId,
+                            purchaseDate: new Date().toISOString().split('T')[0],
+                            status: 'approved' as const
+                        }
+                    ]
+                };
+            }
+            return user;
+        });
+        setUsers(updatedUsers);
+
+        // 2. Remove the request from the pending list
         setRequests(prevRequests => prevRequests.filter(req => req.id !== requestId));
-        if (requestToApprove) {
-            toast({
-                title: "Request Approved!",
-                description: `${requestToApprove.userName}'s purchase of "${requestToApprove.courseName}" has been approved.`,
-            });
-        }
+        
+        toast({
+            title: "Request Approved!",
+            description: `${requestToApprove.userName}'s purchase of "${requestToApprove.courseName}" has been approved.`,
+        });
     };
     
     const handleSaveCourse = (course: Course) => {
         if(editingCourse) {
-            // Update existing course
             setCourses(courses.map(c => c.id === course.id ? course : c));
             toast({ title: "Course Updated!", description: `"${course.title}" has been successfully updated.` });
         } else {
-            // Add new course
             setCourses([...courses, course]);
             toast({ title: "Course Added!", description: `"${course.title}" has been successfully created.` });
         }
@@ -199,7 +226,7 @@ export default function AdminPage() {
                             </div>
                             <Dialog open={isCourseDialogOpen} onOpenChange={setIsCourseDialogOpen}>
                                 <DialogTrigger asChild>
-                                    <Button onClick={() => setEditingCourse(null)}>
+                                    <Button onClick={() => { setEditingCourse(null); setIsCourseDialogOpen(true); }}>
                                         <PlusCircle className="mr-2 h-4 w-4" />
                                         Add New Course
                                     </Button>
@@ -247,9 +274,9 @@ export default function AdminPage() {
                                                         </DropdownMenuItem>
                                                         <AlertDialog>
                                                             <AlertDialogTrigger asChild>
-                                                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                                                    <Trash2 className="mr-2 h-4 w-4 text-destructive" /> 
-                                                                    <span className="text-destructive">Delete</span>
+                                                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive hover:!text-destructive focus:!text-destructive">
+                                                                    <Trash2 className="mr-2 h-4 w-4" /> 
+                                                                    Delete
                                                                 </DropdownMenuItem>
                                                             </AlertDialogTrigger>
                                                             <AlertDialogContent>
@@ -261,7 +288,7 @@ export default function AdminPage() {
                                                                 </AlertDialogHeader>
                                                                 <AlertDialogFooter>
                                                                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                                    <AlertDialogAction onClick={() => handleDeleteCourse(course.id)}>Continue</AlertDialogAction>
+                                                                    <AlertDialogAction onClick={() => handleDeleteCourse(course.id)} className="bg-destructive hover:bg-destructive/90">Continue</AlertDialogAction>
                                                                 </AlertDialogFooter>
                                                             </AlertDialogContent>
                                                         </AlertDialog>
@@ -353,3 +380,6 @@ export default function AdminPage() {
         </div>
     );
 }
+
+
+    

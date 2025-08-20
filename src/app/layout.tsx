@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
@@ -5,7 +6,7 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from '@/hooks/use-auth';
-import { CourseProvider } from '@/hooks/use-courses';
+import { AppProvider } from '@/hooks/use-app-context';
 
 export const metadata: Metadata = {
   title: 'Skills Point',
@@ -30,16 +31,18 @@ export default function RootLayout({
         )}
       >
         <AuthProvider>
-          <CourseProvider>
+          <AppProvider>
             <Header />
             <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-12">
             {children}
             </main>
             <Footer />
             <Toaster />
-          </CourseProvider>
+          </AppProvider>
         </AuthProvider>
       </body>
     </html>
   );
 }
+
+    

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -6,32 +7,25 @@ import { Badge } from "@/components/ui/badge";
 import { User, CheckCircle, Clock } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
-import type { User as UserType, UserCourse } from "@/lib/types";
-import { useCourses } from "@/hooks/use-courses";
+import type { User as UserType } from "@/lib/types";
+import { useAppContext } from "@/hooks/use-app-context";
 
 export default function MyAccountPage() {
     const { user: authUser } = useAuth();
-    const [user, setUser] = useState<UserType | null>(null);
-    const { courses } = useCourses();
+    const [currentUser, setCurrentUser] = useState<UserType | null>(null);
+    const { courses, users } = useAppContext();
 
     useEffect(() => {
-        // In a real app, you'd fetch this data. Here we simulate it.
         if (authUser) {
-            setUser({
-                name: "Alex Doe", // This would come from your auth user object
-                email: authUser.email,
-                courses: [ // This would be fetched from your database
-                    { courseId: 'c1', purchaseDate: '2023-10-15', status: 'approved' },
-                    { courseId: 'c2', purchaseDate: '2023-11-01', status: 'pending' },
-                ]
-            })
+            const userData = users.find(u => u.email === authUser.email);
+            setCurrentUser(userData || null);
         } else {
-            setUser(null);
+            setCurrentUser(null);
         }
-    }, [authUser]);
+    }, [authUser, users]);
 
 
-    if (!user) {
+    if (!currentUser) {
         return <div className="text-center py-10">Please log in to see your account details.</div>
     }
 
@@ -49,11 +43,11 @@ export default function MyAccountPage() {
                 <CardContent className="grid sm:grid-cols-2 gap-4">
                     <div>
                         <p className="text-sm font-medium text-muted-foreground">Name</p>
-                        <p className="text-lg font-semibold">{user.name}</p>
+                        <p className="text-lg font-semibold">{currentUser.name}</p>
                     </div>
                     <div>
                         <p className="text-sm font-medium text-muted-foreground">Email</p>
-                        <p className="text-lg font-semibold">{user.email}</p>
+                        <p className="text-lg font-semibold">{currentUser.email}</p>
                     </div>
                 </CardContent>
             </Card>
@@ -74,9 +68,8 @@ export default function MyAccountPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {user.courses.length > 0 ? user.courses.map((userCourse) => {
+                            {currentUser.courses.length > 0 ? currentUser.courses.map((userCourse) => {
                                 const course = courses.find(c => c.id === userCourse.courseId);
-                                // This check is just for mock data, in a real app you'd likely have the course name
                                 if (!course) {
                                     return (
                                          <TableRow key={userCourse.courseId}>
@@ -118,3 +111,5 @@ export default function MyAccountPage() {
         </div>
     );
 }
+
+    

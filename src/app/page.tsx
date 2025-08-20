@@ -1,12 +1,13 @@
+
 "use client";
 
 import { CourseCard } from '@/components/course-card';
 import { Button } from '@/components/ui/button';
-import { useCourses } from '@/hooks/use-courses';
 import { ArrowRight } from 'lucide-react';
+import { useAppContext } from '@/hooks/use-app-context';
 
 export default function Home() {
-  const { courses } = useCourses();
+  const { courses } = useAppContext();
   
   return (
     <div className="space-y-16">
@@ -43,3 +44,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
