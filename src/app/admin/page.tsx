@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { MOCK_PURCHASE_REQUESTS, COURSES, MOCK_USERS } from '@/lib/mock-data';
 import type { PurchaseRequest, Course, User } from '@/lib/types';
-import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2 } from "lucide-react";
+import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DropdownMenu,
@@ -44,14 +44,22 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
     const [title, setTitle] = useState(course?.title || '');
     const [description, setDescription] = useState(course?.description || '');
     const [price, setPrice] = useState(course?.price || 0);
+    const [videoFile, setVideoFile] = useState<File | null>(null);
 
     const handleSubmit = () => {
+        // In a real app, you would handle the video upload here.
+        // For this prototype, we'll just log the file name.
+        if (videoFile) {
+            console.log("Uploading video:", videoFile.name);
+        }
+
         const courseData: Course = {
             id: course?.id || `c${Date.now()}`,
             title,
             description,
             price,
             // Mocking other required fields for simplicity
+            videoUrl: course?.videoUrl || (videoFile ? `/${videoFile.name}`: ''),
             longDescription: course?.longDescription || description,
             imageUrl: course?.imageUrl || 'https://placehold.co/600x400.png',
             dataAiHint: course?.dataAiHint || 'abstract',
@@ -73,6 +81,15 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
             <div className="grid gap-2">
                 <Label htmlFor="price">Price ($)</Label>
                 <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="video">Course Video</Label>
+                <div className="flex items-center gap-2">
+                    <Input id="video" type="file" accept="video/*" onChange={(e) => setVideoFile(e.target.files ? e.target.files[0] : null)} className="flex-grow"/>
+                    <Film className="h-5 w-5 text-muted-foreground" />
+                </div>
+                {videoFile && <p className="text-sm text-muted-foreground">Selected: {videoFile.name}</p>}
+                {course?.videoUrl && !videoFile && <p className="text-sm text-muted-foreground">Current video: {course.videoUrl}</p>}
             </div>
             <DialogFooter>
                 <Button variant="outline" onClick={onCancel}>Cancel</Button>
@@ -336,3 +353,5 @@ export default function AdminPage() {
         </div>
     );
 }
+
+    
