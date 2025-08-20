@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import type { PurchaseRequest, Course, User, Module, Lesson } from '@/lib/types';
-import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film, Image as ImageIcon, MenuSquare } from "lucide-react";
+import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film, Image as ImageIcon, MenuSquare, Video } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DropdownMenu,
@@ -121,7 +121,7 @@ const ManageContentForm = ({ course, onSave, onCancel }: { course: Course, onSav
     };
 
     const handleAddLesson = (moduleId: string) => {
-        const newLesson: Lesson = { id: `l${Date.now()}`, title: 'New Lesson', duration: '0:00' };
+        const newLesson: Lesson = { id: `l${Date.now()}`, title: 'New Lesson', videoUrl: '' };
         setModules(modules.map(m => m.id === moduleId ? { ...m, lessons: [...m.lessons, newLesson] } : m));
     };
     
@@ -133,7 +133,7 @@ const ManageContentForm = ({ course, onSave, onCancel }: { course: Course, onSav
         ));
     };
 
-    const handleLessonChange = (moduleId: string, lessonId: string, field: 'title' | 'duration', value: string) => {
+    const handleLessonChange = (moduleId: string, lessonId: string, field: 'title' | 'videoUrl', value: string) => {
         setModules(modules.map(m => 
             m.id === moduleId 
             ? { ...m, lessons: m.lessons.map(l => l.id === lessonId ? {...l, [field]: value} : l) }
@@ -176,12 +176,15 @@ const ManageContentForm = ({ course, onSave, onCancel }: { course: Course, onSav
                                                 placeholder="Lesson title"
                                                 className="flex-grow"
                                             />
-                                            <Input 
-                                                value={lesson.duration} 
-                                                onChange={e => handleLessonChange(module.id, lesson.id, 'duration', e.target.value)}
-                                                placeholder="e.g. 10:30"
-                                                className="w-24"
-                                            />
+                                            <div className="flex items-center gap-2 flex-grow">
+                                                <Video className="h-4 w-4 text-muted-foreground" />
+                                                <Input 
+                                                    value={lesson.videoUrl} 
+                                                    onChange={e => handleLessonChange(module.id, lesson.id, 'videoUrl', e.target.value)}
+                                                    placeholder="e.g., /videos/lesson1.mp4"
+                                                    className="w-full"
+                                                />
+                                            </div>
                                             <Button variant="ghost" size="icon" onClick={() => handleDeleteLesson(module.id, lesson.id)}>
                                                 <Trash2 className="h-4 w-4 text-destructive/70"/>
                                             </Button>
@@ -512,5 +515,3 @@ export default function AdminPage() {
         </div>
     );
 }
-
-    

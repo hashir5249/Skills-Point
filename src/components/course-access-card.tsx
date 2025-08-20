@@ -16,7 +16,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import type { Course, UserCourse } from '@/lib/types';
-import { CheckCircle, Clock, PlayCircle } from 'lucide-react';
+import { CheckCircle, Clock, PlayCircle, Video } from 'lucide-react';
 
 interface CourseAccessCardProps {
   course: Course;
@@ -64,7 +64,11 @@ export function CourseAccessCard({ course, userCourse }: CourseAccessCardProps) 
                       {module.lessons.map((lesson) => (
                         <li key={lesson.id} className="text-sm text-muted-foreground flex items-center justify-between">
                           <span>{lesson.title}</span>
-                          <span className='text-xs'>{lesson.duration}</span>
+                          {lesson.videoUrl && (
+                            <a href={lesson.videoUrl} target="_blank" rel="noopener noreferrer" className='text-primary hover:underline'>
+                                <Video className="h-4 w-4" />
+                            </a>
+                          )}
                         </li>
                       ))}
                     </ul>

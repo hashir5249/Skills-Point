@@ -4,7 +4,7 @@ export type CourseStatus = 'pending' | 'approved';
 export interface Lesson {
   id: string;
   title: string;
-  duration: string;
+  videoUrl: string;
 }
 
 export interface Module {
@@ -38,7 +38,7 @@ export interface User {
 }
 
 export interface PurchaseRequest {
-  id: string;
+  id:string;
   userId: string;
   userName: string;
   userEmail: string;
@@ -46,5 +46,3 @@ export interface PurchaseRequest {
   courseName: string;
   requestDate: string;
 }
-
-    
