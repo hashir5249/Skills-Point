@@ -48,7 +48,7 @@ function HeaderContent() {
         <Link href="/" className="flex items-center gap-2">
           <BookOpen className="h-7 w-7 text-primary" />
           <span className="text-xl font-bold font-headline text-foreground">
-            CourseCentral
+            Skills Point
           </span>
         </Link>
 
@@ -94,7 +94,7 @@ function HeaderContent() {
                 <Link href="/" className="flex items-center gap-2 mb-4 px-3" onClick={() => setIsSheetOpen(false)}>
                   <BookOpen className="h-7 w-7 text-primary" />
                   <span className="text-xl font-bold font-headline text-foreground">
-                    CourseCentral
+                    Skills Point
                   </span>
                 </Link>
                 {allLinks.map((link) => (

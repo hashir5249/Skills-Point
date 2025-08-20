@@ -1,6 +1,9 @@
-import { ContactForm } from "@/components/contact-form";
+
 import { FaqAccordion } from "@/components/faq-accordion";
 import { HelpCircle, MessageSquare } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Card } from "@/components/ui/card";
 
 const faqItems = [
     {
@@ -23,6 +26,8 @@ const faqItems = [
   
 
 export default function HelpPage() {
+  const whatsappUrl = `https://wa.me/923298937732?text=${encodeURIComponent("Hello! I have a question about Skills Point.")}`;
+
   return (
     <div className="space-y-12 max-w-4xl mx-auto">
       <div className="text-center">
@@ -44,9 +49,17 @@ export default function HelpPage() {
                 <MessageSquare className="h-10 w-10 text-primary" />
             </div>
             <h2 className="mt-4 text-2xl font-bold font-headline">Contact Us</h2>
-            <p className="mt-2 text-muted-foreground">Still have questions? Fill out the form below and we'll get back to you.</p>
+            <p className="mt-2 text-muted-foreground">Still have questions? Click the button below to send us a message on WhatsApp.</p>
         </div>
-        <ContactForm />
+        <Card className="mt-8">
+            <div className="p-6 flex justify-center">
+              <Button asChild size="lg">
+                  <Link href={whatsappUrl} target="_blank">
+                      Contact us on WhatsApp
+                  </Link>
+              </Button>
+            </div>
+        </Card>
       </section>
     </div>
   );

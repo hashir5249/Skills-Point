@@ -13,7 +13,7 @@ export default function Home() {
       <section className="text-center py-16 md:py-24 lg:py-32 bg-card rounded-lg shadow-sm">
         <div className="container mx-auto px-4">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline tracking-tight text-primary">
-            Welcome to CourseCentral
+            Welcome to Skills Point
           </h1>
           <p className="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-muted-foreground">
             Unlock your potential with our expertly crafted courses. Learn, grow, and achieve your goals with us.

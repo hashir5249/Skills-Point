@@ -8,7 +8,7 @@ import { AuthProvider } from '@/hooks/use-auth';
 import { CourseProvider } from '@/hooks/use-courses';
 
 export const metadata: Metadata = {
-  title: 'CourseCentral',
+  title: 'Skills Point',
   description: 'A central place for all your learning needs.',
 };
 

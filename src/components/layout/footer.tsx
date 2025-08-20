@@ -9,11 +9,11 @@ export function Footer() {
           <div className="flex items-center gap-2">
              <BookOpen className="h-7 w-7 text-primary" />
              <span className="text-xl font-bold font-headline text-foreground">
-                CourseCentral
+                Skills Point
              </span>
           </div>
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} CourseCentral. All rights reserved.
+            © {new Date().getFullYear()} Skills Point. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <Link href="#" aria-label="Twitter">
