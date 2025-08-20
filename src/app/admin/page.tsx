@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import type { PurchaseRequest, Course, User } from '@/lib/types';
-import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film } from "lucide-react";
+import type { PurchaseRequest, Course, User, Module, Lesson } from '@/lib/types';
+import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film, Image as ImageIcon, MenuSquare } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DropdownMenu,
@@ -38,18 +38,24 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAppContext } from '@/hooks/use-app-context';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 
 const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSave: (course: Course) => void, onCancel: () => void }) => {
     const [title, setTitle] = useState(course?.title || '');
     const [description, setDescription] = useState(course?.description || '');
     const [price, setPrice] = useState(course?.price || 0);
-    const [videoFile, setVideoFile] = useState<File | null>(null);
+    const [bannerFile, setBannerFile] = useState<File | null>(null);
 
     const handleSubmit = () => {
-        // In a real app, you would handle the video upload here.
-        if (videoFile) {
-            console.log("Uploading video:", videoFile.name);
+        // In a real app, you would handle the image upload here.
+        if (bannerFile) {
+            console.log("Uploading banner:", bannerFile.name);
         }
 
         const courseData: Course = {
@@ -57,9 +63,9 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
             title,
             description,
             price,
-            videoUrl: course?.videoUrl || (videoFile ? `/${videoFile.name}`: ''),
+            videoUrl: '', // This can be removed or repurposed if not needed
             longDescription: course?.longDescription || description,
-            imageUrl: course?.imageUrl || 'https://placehold.co/600x400.png',
+            imageUrl: course?.imageUrl || (bannerFile ? URL.createObjectURL(bannerFile) : 'https://placehold.co/600x400.png'),
             dataAiHint: course?.dataAiHint || 'abstract',
             modules: course?.modules || [],
         };
@@ -81,19 +87,122 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
                 <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
             </div>
             <div className="grid gap-2">
-                <Label htmlFor="video">Course Video</Label>
+                <Label htmlFor="banner">Course Banner</Label>
                 <div className="flex items-center gap-2">
-                    <Input id="video" type="file" accept="video/*" onChange={(e) => setVideoFile(e.target.files ? e.target.files[0] : null)} className="flex-grow"/>
-                    <Film className="h-5 w-5 text-muted-foreground" />
+                    <Input id="banner" type="file" accept="image/*" onChange={(e) => setBannerFile(e.target.files ? e.target.files[0] : null)} className="flex-grow"/>
+                    <ImageIcon className="h-5 w-5 text-muted-foreground" />
                 </div>
-                {videoFile && <p className="text-sm text-muted-foreground">Selected: {videoFile.name}</p>}
-                {course?.videoUrl && !videoFile && <p className="text-sm text-muted-foreground">Current video: {course.videoUrl}</p>}
+                {bannerFile && <p className="text-sm text-muted-foreground">Selected: {bannerFile.name}</p>}
+                {course?.imageUrl && !bannerFile && <p className="text-sm text-muted-foreground">Current banner is set.</p>}
             </div>
             <DialogFooter>
                 <Button variant="outline" onClick={onCancel}>Cancel</Button>
                 <Button onClick={handleSubmit}>Save Course</Button>
             </DialogFooter>
         </div>
+    )
+}
+
+const ManageContentForm = ({ course, onSave, onCancel }: { course: Course, onSave: (modules: Module[]) => void, onCancel: () => void }) => {
+    const [modules, setModules] = useState<Module[]>(course.modules);
+    const { toast } = useToast();
+
+    const handleAddModule = () => {
+        setModules([...modules, { id: `m${Date.now()}`, title: 'New Module', lessons: [] }]);
+    };
+
+    const handleDeleteModule = (moduleId: string) => {
+        setModules(modules.filter(m => m.id !== moduleId));
+    };
+
+    const handleModuleTitleChange = (moduleId: string, newTitle: string) => {
+        setModules(modules.map(m => m.id === moduleId ? { ...m, title: newTitle } : m));
+    };
+
+    const handleAddLesson = (moduleId: string) => {
+        const newLesson: Lesson = { id: `l${Date.now()}`, title: 'New Lesson', duration: '0:00' };
+        setModules(modules.map(m => m.id === moduleId ? { ...m, lessons: [...m.lessons, newLesson] } : m));
+    };
+    
+    const handleDeleteLesson = (moduleId: string, lessonId: string) => {
+        setModules(modules.map(m => 
+            m.id === moduleId 
+            ? { ...m, lessons: m.lessons.filter(l => l.id !== lessonId) } 
+            : m
+        ));
+    };
+
+    const handleLessonChange = (moduleId: string, lessonId: string, field: 'title' | 'duration', value: string) => {
+        setModules(modules.map(m => 
+            m.id === moduleId 
+            ? { ...m, lessons: m.lessons.map(l => l.id === lessonId ? {...l, [field]: value} : l) }
+            : m
+        ));
+    };
+
+    const handleSaveContent = () => {
+        onSave(modules);
+        toast({ title: 'Content Saved', description: `Successfully updated content for "${course.title}".`});
+    }
+
+    return (
+        <DialogContent className="sm:max-w-2xl">
+            <DialogHeader>
+                <DialogTitle>Manage Content for "{course.title}"</DialogTitle>
+                <DialogDescription>Add, edit, or delete modules and lessons for this course.</DialogDescription>
+            </DialogHeader>
+            <div className="py-4 max-h-[60vh] overflow-y-auto pr-2">
+                <div className="space-y-4">
+                    {modules.map((module) => (
+                        <Card key={module.id}>
+                            <CardHeader className="flex-row items-center justify-between p-4">
+                                <Input 
+                                    value={module.title}
+                                    onChange={(e) => handleModuleTitleChange(module.id, e.target.value)}
+                                    className="text-lg font-semibold border-none shadow-none focus-visible:ring-1 p-1"
+                                />
+                                <Button variant="ghost" size="icon" onClick={() => handleDeleteModule(module.id)}>
+                                    <Trash2 className="h-4 w-4 text-destructive"/>
+                                </Button>
+                            </CardHeader>
+                            <CardContent className="p-4 pt-0">
+                                <div className="space-y-2">
+                                    {module.lessons.map(lesson => (
+                                        <div key={lesson.id} className="flex items-center gap-2 p-2 rounded-md bg-muted/50">
+                                            <Input 
+                                                value={lesson.title} 
+                                                onChange={e => handleLessonChange(module.id, lesson.id, 'title', e.target.value)}
+                                                placeholder="Lesson title"
+                                                className="flex-grow"
+                                            />
+                                            <Input 
+                                                value={lesson.duration} 
+                                                onChange={e => handleLessonChange(module.id, lesson.id, 'duration', e.target.value)}
+                                                placeholder="e.g. 10:30"
+                                                className="w-24"
+                                            />
+                                            <Button variant="ghost" size="icon" onClick={() => handleDeleteLesson(module.id, lesson.id)}>
+                                                <Trash2 className="h-4 w-4 text-destructive/70"/>
+                                            </Button>
+                                        </div>
+                                    ))}
+                                </div>
+                                <Button variant="outline" size="sm" className="mt-4" onClick={() => handleAddLesson(module.id)}>
+                                    <PlusCircle className="mr-2 h-4 w-4"/> Add Lesson
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+                 <Button variant="secondary" className="mt-4 w-full" onClick={handleAddModule}>
+                    <PlusCircle className="mr-2 h-4 w-4"/> Add Module
+                </Button>
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={onCancel}>Cancel</Button>
+                <Button onClick={handleSaveContent}>Save Content</Button>
+            </DialogFooter>
+        </DialogContent>
     )
 }
 
@@ -109,6 +218,8 @@ export default function AdminPage() {
     
     const [isCourseDialogOpen, setIsCourseDialogOpen] = useState(false);
     const [editingCourse, setEditingCourse] = useState<Course | null>(null);
+    const [managingContentCourse, setManagingContentCourse] = useState<Course | null>(null);
+
 
     const { toast } = useToast();
 
@@ -166,6 +277,11 @@ export default function AdminPage() {
             setCourses(courses.filter(c => c.id !== courseId));
             toast({ title: "Course Deleted", description: `"${courseToDelete.title}" has been removed.`, variant: "destructive" });
         }
+    }
+
+    const handleSaveContent = (courseId: string, modules: Module[]) => {
+        setCourses(courses.map(c => c.id === courseId ? { ...c, modules } : c));
+        setManagingContentCourse(null);
     }
 
     return (
@@ -252,6 +368,7 @@ export default function AdminPage() {
                                     <TableRow>
                                         <TableHead>Title</TableHead>
                                         <TableHead>Price</TableHead>
+                                        <TableHead>Modules</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -260,6 +377,7 @@ export default function AdminPage() {
                                         <TableRow key={course.id}>
                                             <TableCell className="font-medium">{course.title}</TableCell>
                                             <TableCell>${course.price}</TableCell>
+                                            <TableCell>{course.modules?.length || 0}</TableCell>
                                             <TableCell className="text-right">
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
@@ -271,6 +389,9 @@ export default function AdminPage() {
                                                     <DropdownMenuContent align="end">
                                                         <DropdownMenuItem onClick={() => {setEditingCourse(course); setIsCourseDialogOpen(true);}}>
                                                             <Edit className="mr-2 h-4 w-4" /> Edit
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => setManagingContentCourse(course)}>
+                                                            <MenuSquare className="mr-2 h-4 w-4" /> Manage Content
                                                         </DropdownMenuItem>
                                                         <AlertDialog>
                                                             <AlertDialogTrigger asChild>
@@ -377,9 +498,18 @@ export default function AdminPage() {
                     </Card>
                 </TabsContent>
             </Tabs>
+
+             {managingContentCourse && (
+                <Dialog open={!!managingContentCourse} onOpenChange={(isOpen) => !isOpen && setManagingContentCourse(null)}>
+                    <ManageContentForm 
+                        course={managingContentCourse} 
+                        onSave={(modules) => handleSaveContent(managingContentCourse.id, modules)}
+                        onCancel={() => setManagingContentCourse(null)}
+                    />
+                </Dialog>
+            )}
         </div>
     );
 }
-
 
     

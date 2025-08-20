@@ -1,4 +1,17 @@
+
 export type CourseStatus = 'pending' | 'approved';
+
+export interface Lesson {
+  id: string;
+  title: string;
+  duration: string;
+}
+
+export interface Module {
+  id: string;
+  title: string;
+  lessons: Lesson[];
+}
 
 export interface Course {
   id: string;
@@ -9,15 +22,7 @@ export interface Course {
   imageUrl: string;
   videoUrl: string;
   dataAiHint: string;
-  modules: {
-    id: string;
-    title: string;
-    lessons: {
-      id: string;
-      title: string;
-      duration: string;
-    }[];
-  }[];
+  modules: Module[];
 }
 
 export interface UserCourse {
