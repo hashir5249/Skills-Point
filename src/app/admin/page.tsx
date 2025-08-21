@@ -6,8 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import type { PurchaseRequest, Course, User, Module, Lesson } from '@/lib/types';
-import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film, Image as ImageIcon, MenuSquare, Video, KeyRound } from "lucide-react";
+import type { PurchaseRequest, Course, User, Module, Lesson, Banner } from '@/lib/types';
+import { Shield, Check, PlusCircle, MoreHorizontal, Trash2, Edit, Users, BookCopy, Hourglass, BarChart2, Film, Image as ImageIcon, MenuSquare, Video, KeyRound, Presentation } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DropdownMenu,
@@ -52,6 +52,7 @@ import {
     SelectTrigger,
     SelectValue,
   } from "@/components/ui/select";
+import Link from 'next/link';
 
 
 const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSave: (course: Course) => void, onCancel: () => void }) => {
@@ -90,7 +91,7 @@ const CourseForm = ({ course, onSave, onCancel }: { course?: Course | null, onSa
                 <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="A brief summary of the course." />
             </div>
             <div className="grid gap-2">
-                <Label htmlFor="price">Price ($)</Label>
+                <Label htmlFor="price">Price (PKR)</Label>
                 <Input id="price" type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} />
             </div>
             <div className="grid gap-2">
@@ -348,12 +349,171 @@ const PermissionsManager = () => {
     );
 }
 
+const BannerForm = ({ banner, onSave, onCancel }: { banner?: Banner | null, onSave: (banner: Banner) => void, onCancel: () => void }) => {
+    const [title, setTitle] = useState(banner?.title || '');
+    const [buttonText, setButtonText] = useState(banner?.buttonText || '');
+    const [buttonLink, setButtonLink] = useState(banner?.buttonLink || '');
+    const [bannerFile, setBannerFile] = useState<File | null>(null);
+
+    const handleSubmit = () => {
+        const bannerData: Banner = {
+            id: banner?.id || `b${Date.now()}`,
+            title,
+            buttonText,
+            buttonLink,
+            imageUrl: banner?.imageUrl || (bannerFile ? URL.createObjectURL(bannerFile) : 'https://placehold.co/1200x400.png'),
+            dataAiHint: banner?.dataAiHint || 'promotion offer',
+        };
+        onSave(bannerData);
+    };
+
+    return (
+        <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+                <Label htmlFor="title">Banner Title</Label>
+                <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. New Year Sale!" />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="buttonText">Button Text</Label>
+                <Input id="buttonText" value={buttonText} onChange={(e) => setButtonText(e.target.value)} placeholder="e.g. Shop Now" />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="buttonLink">Button Link</Label>
+                <Input id="buttonLink" value={buttonLink} onChange={(e) => setButtonLink(e.target.value)} placeholder="e.g. /courses/c1" />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="banner-image">Banner Image</Label>
+                 <Input id="banner-image" type="file" accept="image/*" onChange={(e) => setBannerFile(e.target.files ? e.target.files[0] : null)} />
+                 {bannerFile && <p className="text-sm text-muted-foreground">Selected: {bannerFile.name}</p>}
+                {banner?.imageUrl && !bannerFile && <p className="text-sm text-muted-foreground">Current image is set.</p>}
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={onCancel}>Cancel</Button>
+                <Button onClick={handleSubmit}>Save Banner</Button>
+            </DialogFooter>
+        </div>
+    );
+};
+
+const BannersManager = () => {
+    const { banners, setBanners } = useAppContext();
+    const { toast } = useToast();
+    const [isBannerDialogOpen, setIsBannerDialogOpen] = useState(false);
+    const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
+
+    const handleSaveBanner = (banner: Banner) => {
+        if (editingBanner) {
+            setBanners(banners.map(b => b.id === banner.id ? banner : b));
+            toast({ title: "Banner Updated!", description: `"${banner.title}" has been successfully updated.` });
+        } else {
+            setBanners([...banners, banner]);
+            toast({ title: "Banner Added!", description: `"${banner.title}" has been successfully created.` });
+        }
+        setIsBannerDialogOpen(false);
+        setEditingBanner(null);
+    };
+
+    const handleDeleteBanner = (bannerId: string) => {
+        const bannerToDelete = banners.find(b => b.id === bannerId);
+        if (bannerToDelete) {
+            setBanners(banners.filter(b => b.id !== bannerId));
+            toast({ title: "Banner Deleted", description: `"${bannerToDelete.title}" has been removed.`, variant: "destructive" });
+        }
+    };
+    
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle className="font-headline text-2xl">Manage Home Banners</CardTitle>
+                    <CardDescription>Add, edit, or delete promotional banners.</CardDescription>
+                </div>
+                <Dialog open={isBannerDialogOpen} onOpenChange={setIsBannerDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button onClick={() => { setEditingBanner(null); setIsBannerDialogOpen(true); }}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add New Banner
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                            <DialogTitle>{editingBanner ? 'Edit Banner' : 'Add New Banner'}</DialogTitle>
+                        </DialogHeader>
+                        <BannerForm
+                            banner={editingBanner}
+                            onSave={handleSaveBanner}
+                            onCancel={() => { setIsBannerDialogOpen(false); setEditingBanner(null); }}
+                        />
+                    </DialogContent>
+                </Dialog>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Title</TableHead>
+                            <TableHead>Button Text</TableHead>
+                            <TableHead>Button Link</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {banners.map(banner => (
+                            <TableRow key={banner.id}>
+                                <TableCell className="font-medium">{banner.title}</TableCell>
+                                <TableCell>{banner.buttonText}</TableCell>
+                                <TableCell>
+                                    <Link href={banner.buttonLink} className='text-primary hover:underline' target='_blank'>
+                                        {banner.buttonLink}
+                                    </Link>
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" className="h-8 w-8 p-0">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onClick={() => { setEditingBanner(banner); setIsBannerDialogOpen(true); }}>
+                                                <Edit className="mr-2 h-4 w-4" /> Edit
+                                            </DropdownMenuItem>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive hover:!text-destructive focus:!text-destructive">
+                                                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                    </DropdownMenuItem>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will permanently delete the banner "{banner.title}".
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleDeleteBanner(banner.id)} className="bg-destructive hover:bg-destructive/90">Continue</AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    );
+}
+
 export default function AdminPage() {
     const { 
         courses, 
         setCourses, 
         users, 
-        setUsers,
     } = useAppContext();
     
     const [isCourseDialogOpen, setIsCourseDialogOpen] = useState(false);
@@ -397,10 +557,11 @@ export default function AdminPage() {
                 </div>
             </div>
 
-            <Tabs defaultValue="dashboard">
-                <TabsList className="grid w-full grid-cols-4">
+            <Tabs defaultValue="dashboard" className='w-full'>
+                <TabsList className="grid w-full grid-cols-5">
                     <TabsTrigger value="dashboard"><BarChart2 className="mr-2 h-4 w-4" /> Dashboard</TabsTrigger>
                     <TabsTrigger value="courses"><BookCopy className="mr-2 h-4 w-4" /> Courses</TabsTrigger>
+                    <TabsTrigger value="banners"><Presentation className="mr-2 h-4 w-4" /> Banners</TabsTrigger>
                     <TabsTrigger value="users"><Users className="mr-2 h-4 w-4" /> Users</TabsTrigger>
                     <TabsTrigger value="permissions"><KeyRound className="mr-2 h-4 w-4" /> Permissions</TabsTrigger>
                 </TabsList>
@@ -480,7 +641,7 @@ export default function AdminPage() {
                                     {courses.map(course => (
                                         <TableRow key={course.id}>
                                             <TableCell className="font-medium">{course.title}</TableCell>
-                                            <TableCell>${course.price}</TableCell>
+                                            <TableCell>PKR {course.price}</TableCell>
                                             <TableCell>{course.modules?.length || 0}</TableCell>
                                             <TableCell className="text-right">
                                                 <DropdownMenu>
@@ -526,6 +687,10 @@ export default function AdminPage() {
                             </Table>
                         </CardContent>
                     </Card>
+                </TabsContent>
+                
+                <TabsContent value="banners" className="mt-6">
+                    <BannersManager />
                 </TabsContent>
 
                 <TabsContent value="users" className="mt-6">
@@ -575,5 +740,3 @@ export default function AdminPage() {
         </div>
     );
 }
-
-    

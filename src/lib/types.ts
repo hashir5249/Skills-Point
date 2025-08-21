@@ -46,4 +46,12 @@ export interface PurchaseRequest {
   requestDate: string;
 }
 
+export interface Banner {
+    id: string;
+    title: string;
+    imageUrl: string;
+    dataAiHint: string;
+    buttonText: string;
+    buttonLink: string;
+}
     

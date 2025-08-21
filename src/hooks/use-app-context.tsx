@@ -2,8 +2,8 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { Course, User, PurchaseRequest } from '@/lib/types';
-import { COURSES as MOCK_COURSES, MOCK_USERS, MOCK_PURCHASE_REQUESTS } from '@/lib/mock-data';
+import type { Course, User, PurchaseRequest, Banner } from '@/lib/types';
+import { COURSES as MOCK_COURSES, MOCK_USERS, MOCK_PURCHASE_REQUESTS, MOCK_BANNERS } from '@/lib/mock-data';
 
 // Custom hook for persisting state to localStorage
 function useStickyState<T>(defaultValue: T, key: string): [T, React.Dispatch<React.SetStateAction<T>>] {
@@ -32,6 +32,8 @@ type AppContextType = {
     setUsers: React.Dispatch<React.SetStateAction<User[]>>;
     requests: PurchaseRequest[];
     setRequests: React.Dispatch<React.SetStateAction<PurchaseRequest[]>>;
+    banners: Banner[];
+    setBanners: React.Dispatch<React.SetStateAction<Banner[]>>;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -40,9 +42,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const [courses, setCourses] = useStickyState<Course[]>(MOCK_COURSES, 'courses');
     const [users, setUsers] = useStickyState<User[]>(MOCK_USERS, 'users');
     const [requests, setRequests] = useStickyState<PurchaseRequest[]>(MOCK_PURCHASE_REQUESTS, 'requests');
+    const [banners, setBanners] = useStickyState<Banner[]>(MOCK_BANNERS, 'banners');
 
     return (
-        <AppContext.Provider value={{ courses, setCourses, users, setUsers, requests, setRequests }}>
+        <AppContext.Provider value={{ courses, setCourses, users, setUsers, requests, setRequests, banners, setBanners }}>
             {children}
         </AppContext.Provider>
     );
@@ -55,5 +58,4 @@ export function useAppContext() {
     }
     return context;
 }
-
     

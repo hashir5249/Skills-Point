@@ -39,7 +39,7 @@ export function CourseCard({ course }: CourseCardProps) {
       </CardContent>
       <CardFooter className="flex justify-between items-center bg-muted/50 p-4">
         <p className="text-2xl font-bold text-primary">
-          ${course.price}
+          PKR {course.price}
         </p>
         <Button asChild>
           <Link href={`/courses/${course.id}`}>

@@ -33,7 +33,7 @@ export default function CourseDetailPage() {
   }
 
   const handleWhatsAppRedirect = () => {
-    const message = `Hello! I'm interested in purchasing the "${course.title}" course for $${course.price}.`;
+    const message = `Hello! I'm interested in purchasing the "${course.title}" course for PKR ${course.price}.`;
     const whatsappUrl = `https://wa.me/923451811267?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
@@ -97,7 +97,7 @@ export default function CourseDetailPage() {
         <div className="md:col-span-1 space-y-4">
             <Card className="sticky top-24">
                 <CardHeader>
-                    <p className="text-4xl font-bold text-primary text-center">${course.price}</p>
+                    <p className="text-4xl font-bold text-primary text-center">PKR {course.price}</p>
                 </CardHeader>
                 <CardContent>
                     <Button size="lg" className="w-full" onClick={handleWhatsAppRedirect}>

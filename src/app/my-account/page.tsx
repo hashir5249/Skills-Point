@@ -90,7 +90,7 @@ export default function MyAccountPage() {
                                     <TableRow key={course.id}>
                                         <TableCell className="font-medium">{course.title}</TableCell>
                                         <TableCell>{userCourse.purchaseDate}</TableCell>
-                                        <TableCell>${course.price}</TableCell>
+                                        <TableCell>PKR {course.price}</TableCell>
                                         <TableCell>
                                             <Badge variant={isApproved ? "default" : "secondary"}>
                                                 {isApproved ? <CheckCircle className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
@@ -111,5 +111,3 @@ export default function MyAccountPage() {
         </div>
     );
 }
-
-    
