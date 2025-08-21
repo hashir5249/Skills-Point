@@ -26,7 +26,7 @@ const faqItems = [
   
 
 export default function HelpPage() {
-  const whatsappUrl = `https://wa.me/923298937732?text=${encodeURIComponent("Hello! I have a question about Skills Point.")}`;
+  const whatsappUrl = `https://wa.me/923451811267?text=${encodeURIComponent("Hello! I have a question about Skills Point.")}`;
 
   return (
     <div className="space-y-12 max-w-4xl mx-auto">

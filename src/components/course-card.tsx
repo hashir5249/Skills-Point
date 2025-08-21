@@ -58,7 +58,7 @@ export function CourseCard({ course }: CourseCardProps) {
     
     const handleWhatsAppRedirect = () => {
         const message = `Hello! I'm interested in purchasing the "${course.title}" course for $${course.price}.`;
-        const whatsappUrl = `https://wa.me/923298937732?text=${encodeURIComponent(message)}`;
+        const whatsappUrl = `https://wa.me/923451811267?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank');
         setIsDialogOpen(false);
     }
@@ -109,5 +109,3 @@ export function CourseCard({ course }: CourseCardProps) {
     </Card>
   );
 }
-
-    
