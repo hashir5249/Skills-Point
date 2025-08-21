@@ -5,6 +5,7 @@ export interface Lesson {
   id: string;
   title: string;
   videoUrl: string;
+  videoFileName?: string;
 }
 
 export interface Module {

@@ -140,10 +140,20 @@ const ManageContentForm = ({ course, onSave, onCancel }: { course: Course, onSav
         ));
     };
 
-    const handleLessonChange = (moduleId: string, lessonId: string, field: 'title' | 'videoUrl', value: string) => {
+    const handleLessonChange = (moduleId: string, lessonId: string, field: 'title', value: string) => {
         setModules(modules.map(m => 
             m.id === moduleId 
             ? { ...m, lessons: m.lessons.map(l => l.id === lessonId ? {...l, [field]: value} : l) }
+            : m
+        ));
+    };
+
+    const handleVideoFileChange = (moduleId: string, lessonId: string, file: File | null) => {
+        if (!file) return;
+        const videoUrl = URL.createObjectURL(file);
+         setModules(modules.map(m => 
+            m.id === moduleId 
+            ? { ...m, lessons: m.lessons.map(l => l.id === lessonId ? {...l, videoUrl: videoUrl, videoFileName: file.name } : l) }
             : m
         ));
     };
@@ -186,12 +196,15 @@ const ManageContentForm = ({ course, onSave, onCancel }: { course: Course, onSav
                                             <div className="flex items-center gap-2 flex-grow">
                                                 <Video className="h-4 w-4 text-muted-foreground" />
                                                 <Input 
-                                                    value={lesson.videoUrl} 
-                                                    onChange={e => handleLessonChange(module.id, lesson.id, 'videoUrl', e.target.value)}
-                                                    placeholder="e.g., /videos/lesson1.mp4"
-                                                    className="w-full"
+                                                    type="file"
+                                                    accept="video/*"
+                                                    onChange={e => handleVideoFileChange(module.id, lesson.id, e.target.files ? e.target.files[0] : null)}
+                                                    className="w-full text-sm"
                                                 />
                                             </div>
+                                             {lesson.videoFileName && (
+                                                <span className='text-xs text-muted-foreground truncate max-w-24' title={lesson.videoFileName}>{lesson.videoFileName}</span>
+                                            )}
                                             <Button variant="ghost" size="icon" onClick={() => handleDeleteLesson(module.id, lesson.id)}>
                                                 <Trash2 className="h-4 w-4 text-destructive/70"/>
                                             </Button>
